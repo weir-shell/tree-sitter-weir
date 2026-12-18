@@ -178,9 +178,9 @@ module.exports = grammar({
         ),
       ),
 
-    // $@name / $@( — the argv splat
+    // $@name / $@( — the argv splat; $*name / $*( — the join splice
     splat: _ =>
-      token(choice(/\$@[A-Za-z_][A-Za-z0-9_]*/, '$@(')),
+      token(choice(/\$[@*][A-Za-z_][A-Za-z0-9_]*/, '$@(', '$*(')),
 
     // $( capture opener; $e( env-capture (glued)
     sigil: _ => token(choice('$(', /\$[A-Za-z_][A-Za-z0-9_]*\(/)),

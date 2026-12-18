@@ -705,11 +705,15 @@
         "members": [
           {
             "type": "PATTERN",
-            "value": "\\$@[A-Za-z_][A-Za-z0-9_]*"
+            "value": "\\$[@*][A-Za-z_][A-Za-z0-9_]*"
           },
           {
             "type": "STRING",
             "value": "$@("
+          },
+          {
+            "type": "STRING",
+            "value": "$*("
           }
         ]
       }
