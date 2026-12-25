@@ -812,6 +812,10 @@
                 {
                   "type": "STRING",
                   "value": "csv"
+                },
+                {
+                  "type": "STRING",
+                  "value": "node"
                 }
               ]
             },
