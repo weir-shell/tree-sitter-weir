@@ -1604,6 +1604,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       ACCEPT_TOKEN(sym_stray);
       if (lookahead == '"') ADVANCE(60);
       if (lookahead == '(') ADVANCE(70);
+      if (lookahead == '*') ADVANCE(9);
       if (lookahead == '@') ADVANCE(9);
       if (('A' <= lookahead && lookahead <= 'Z') ||
           lookahead == '_' ||
