@@ -29,6 +29,7 @@ module.exports = grammar({
         $.attribute,
         $.let_head,
         $.type_head,
+        alias('pub', $.identifier),
         $.within_head,
         $.keyword,
         $.boolean,
@@ -72,9 +73,9 @@ module.exports = grammar({
     // higher precedence than the bare `let`/`type` keyword fallback
     // (the fallback still fires for `let (a, b) = ...` patterns)
     let_head: $ =>
-      prec.right(2, seq('let', field('name', choice($.identifier, '_')))),
+      prec.right(2, seq(optional('pub'), 'let', field('name', choice($.identifier, alias('pub', $.identifier), '_')))),
 
-    type_head: $ => prec.right(2, seq('type', field('name', $.constructor))),
+    type_head: $ => prec.right(2, seq(optional('pub'), 'type', field('name', $.constructor))),
 
     // within <kind>: the kind is part of the FORM (a closed set), not a
     // name the user wrote [D:within-kinds] — the let_head shape, with

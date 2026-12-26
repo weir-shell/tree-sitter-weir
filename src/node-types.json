@@ -528,6 +528,10 @@
     "named": false
   },
   {
+    "type": "pub",
+    "named": false
+  },
+  {
     "type": "pure",
     "named": false
   },
