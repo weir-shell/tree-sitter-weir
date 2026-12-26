@@ -32,15 +32,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # currency first: the cheapest check, and the one the other gates
-      # cannot see. releases/latest is a plain public fetch (no token).
+      # cannot see. releases/latest is a public fetch, sent with the job token.
       - name: currency — the target IS weir's latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           target=$(cat TARGET_WEIR_RELEASE)
           # parsed, never line-scraped: the API may answer compact JSON,
           # where a grep|cut scrape yields whichever field is fourth
-          latest=$(curl -fsSL -H 'User-Agent: tree-sitter-weir-ci' \
-            https://api.github.com/repos/weir-shell/weir/releases/latest 2>/dev/null \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tag_name",""))' 2>/dev/null || true)
+          # the token lifts the anonymous per-address limit a shared runner
+          # has often spent; a failed fetch is reported as one, never read
+          # as "no releases" (only a 404 means that)
+          code=$(curl -sSL --retry 3 -o latest.json -w '%{http_code}' \
+            -H 'User-Agent: tree-sitter-weir-ci' -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/weir-shell/weir/releases/latest || true)
+          case "$code" in
+            200) latest=$(python3 -c 'import json; print(json.load(open("latest.json")).get("tag_name",""))') ;;
+            404) latest="" ;;
+            *) echo "could not read weir's latest release (HTTP $code) — a fetch failure, not a currency result" >&2; cat latest.json >&2 || true; exit 1 ;;
+          esac
           if [ -z "$latest" ]; then
             [ "$target" = "main" ] \
               && echo "pre-first-release: no weir release yet, target=main tracks weir main (currency = the moving checkout below)" \
